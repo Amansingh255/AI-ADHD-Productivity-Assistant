@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-powered ADHD Productivity Assistant - Focus, organize, and thrive">
+    <title>FocusFlow — ADHD Productivity Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="/static/css/animations.css">
+</head>
+<body>
+    <div id="particles-bg"></div>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">⚡</div>
+            <span class="logo-text">FocusFlow</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" class="nav-link active" data-page="dashboard"><span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span></a></li>
+            <li><a href="#" class="nav-link" data-page="tasks"><span class="nav-icon">✅</span><span class="nav-label">Tasks</span></a></li>
+            <li><a href="#" class="nav-link" data-page="timer"><span class="nav-icon">⏱️</span><span class="nav-label">Focus Timer</span></a></li>
+            <li><a href="#" class="nav-link" data-page="planner"><span class="nav-icon">📋</span><span class="nav-label">Planner</span></a></li>
+            <li><a href="#" class="nav-link" data-page="mood"><span class="nav-icon">😊</span><span class="nav-label">Mood</span></a></li>
+            <li><a href="#" class="nav-link" data-page="chat"><span class="nav-icon">🤖</span><span class="nav-label">AI Chat</span></a></li>
+            <li><a href="#" class="nav-link" data-page="stats"><span class="nav-icon">📊</span><span class="nav-label">Stats</span></a></li>
+            <li><a href="#" class="nav-link" data-page="settings"><span class="nav-icon">⚙️</span><span class="nav-label">Settings</span></a></li>
+            <li><a href="/logout" class="nav-link" style="color: #ef4444;"><span class="nav-icon">🚪</span><span class="nav-label">Logout</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="level-badge" id="sidebar-level">Lv. 1</div>
+            <div class="xp-mini-bar"><div class="xp-mini-fill" id="sidebar-xp" style="width:0%"></div></div>
+        </div>
+    </nav>
+
+    <!-- Mobile Top Bar -->
+    <header class="mobile-header">
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+        <span class="mobile-logo">⚡ FocusFlow</span>
+        <div class="level-badge mobile-level" id="mobile-level">Lv. 1</div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+
+        <!-- ═══ DASHBOARD ═══ -->
+        <section class="page active" id="page-dashboard">
+            <div class="page-header">
+                <h1>Welcome back, {{ username }}! <span class="wave">👋</span></h1>
+                <p class="subtitle" id="greeting-text">Let's make today count.</p>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card glass-card accent-violet">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-info"><span class="stat-value" id="dash-tasks-today">0</span><span class="stat-label">Tasks Today</span></div>
+                </div>
+                <div class="stat-card glass-card accent-cyan">
+                    <div class="stat-icon">⏱️</div>
+                    <div class="stat-info"><span class="stat-value" id="dash-focus-today">0m</span><span class="stat-label">Focus Time</span></div>
+                </div>
+                <div class="stat-card glass-card accent-emerald">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-info"><span class="stat-value" id="dash-streak">0</span><span class="stat-label">Day Streak</span></div>
+                </div>
+                <div class="stat-card glass-card accent-gold">
+                    <div class="stat-icon">⭐</div>
+                    <div class="stat-info"><span class="stat-value" id="dash-xp">0</span><span class="stat-label">Total XP</span></div>
+                </div>
+            </div>
+            <div class="dashboard-grid">
+                <div class="glass-card quick-actions">
+                    <h3>⚡ Quick Actions</h3>
+                    <div class="quick-btn-grid">
+                        <button class="quick-btn" onclick="navigateTo('tasks')">➕ Add Task</button>
+                        <button class="quick-btn" onclick="navigateTo('timer')">▶️ Start Focus</button>
+                        <button class="quick-btn" onclick="navigateTo('planner')">🧠 Brain Dump</button>
+                        <button class="quick-btn" onclick="navigateTo('mood')">😊 Mood Check</button>
+                    </div>
+                </div>
+                <div class="glass-card">
+                    <h3>📌 Pending Tasks</h3>
+                    <div id="dash-pending-list" class="mini-task-list"><p class="empty-state">No pending tasks!</p></div>
+                </div>
+                <div class="glass-card gamification-card">
+                    <h3>🎮 Your Progress</h3>
+                    <div class="level-display">
+                        <div class="level-circle" id="dash-level-circle"><span id="dash-level-num">1</span></div>
+                        <div class="level-info">
+                            <span class="level-title" id="dash-level-title">Focus Seedling 🌱</span>
+                            <div class="xp-bar"><div class="xp-fill" id="dash-xp-fill" style="width:0%"></div></div>
+                            <span class="xp-text" id="dash-xp-text">0 / 100 XP</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ TASKS ═══ -->
+        <section class="page" id="page-tasks">
+            <div class="page-header">
+                <h1>✅ Task Manager</h1>
+                <p class="subtitle">Break it down. Get it done.</p>
+            </div>
+            <div class="task-controls glass-card">
+                <div class="task-input-group">
+                    <input type="text" id="task-title-input" placeholder="What needs to be done?" class="input-field">
+                    <input type="text" id="task-desc-input" placeholder="Description (optional)" class="input-field">
+                    <div class="task-meta-row">
+                        <select id="task-priority-input" class="select-field">
+                            <option value="low">🟢 Low</option>
+                            <option value="medium" selected>🟡 Medium</option>
+                            <option value="high">🟠 High</option>
+                            <option value="urgent">🔴 Urgent</option>
+                        </select>
+                        <input type="date" id="task-due-input" class="input-field">
+                        <button class="btn btn-primary" id="add-task-btn">Add Task</button>
+                    </div>
+                </div>
+            </div>
+            <div class="task-filters">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="pending">Pending</button>
+                <button class="filter-btn" data-filter="completed">Completed</button>
+            </div>
+            <div id="task-list" class="task-list"></div>
+        </section>
+
+        <!-- ═══ TIMER ═══ -->
+        <section class="page" id="page-timer">
+            <div class="page-header">
+                <h1>⏱️ Focus Timer</h1>
+                <p class="subtitle">One session at a time.</p>
+            </div>
+            <div class="timer-container">
+                <div class="timer-ring-wrapper glass-card">
+                    <div class="timer-ring">
+                        <svg viewBox="0 0 260 260">
+                            <circle class="timer-bg-ring" cx="130" cy="130" r="120"/>
+                            <circle class="timer-progress-ring" id="timer-progress" cx="130" cy="130" r="120"/>
+                        </svg>
+                        <div class="timer-display">
+                            <span class="timer-time" id="timer-time">25:00</span>
+                            <span class="timer-label" id="timer-label">Focus Time</span>
+                        </div>
+                    </div>
+                    <div class="timer-controls">
+                        <button class="btn btn-primary btn-lg" id="timer-start">▶ Start</button>
+                        <button class="btn btn-ghost btn-lg" id="timer-pause" style="display:none">⏸ Pause</button>
+                        <button class="btn btn-ghost btn-lg" id="timer-reset">↺ Reset</button>
+                    </div>
+                    <div class="timer-presets">
+                        <button class="preset-btn active" data-minutes="25">25 min</button>
+                        <button class="preset-btn" data-minutes="15">15 min</button>
+                        <button class="preset-btn" data-minutes="45">45 min</button>
+                        <button class="preset-btn" data-minutes="5">5 min break</button>
+                    </div>
+                </div>
+                <div class="glass-card timer-stats">
+                    <h3>Today's Sessions</h3>
+                    <div id="session-stats">
+                        <div class="session-stat"><span class="session-stat-num" id="sessions-completed">0</span><span>Sessions</span></div>
+                        <div class="session-stat"><span class="session-stat-num" id="focus-minutes-today">0</span><span>Minutes</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ PLANNER ═══ -->
+        <section class="page" id="page-planner">
+            <div class="page-header">
+                <h1>📋 Daily Planner</h1>
+                <p class="subtitle">Dump your thoughts. AI organizes them.</p>
+            </div>
+            <div class="planner-grid">
+                <div class="glass-card brain-dump-card">
+                    <h3>🧠 Brain Dump</h3>
+                    <textarea id="brain-dump-input" class="textarea-field" placeholder="Pour out everything on your mind... tasks, ideas, worries, random thoughts. AI will help organize them!"></textarea>
+                    <div class="dump-actions">
+                        <button class="btn btn-primary" id="organize-dump-btn">🤖 AI Organize</button>
+                        <button class="btn btn-ghost" id="save-dump-btn">💾 Save Dump</button>
+                    </div>
+                    <div id="organized-tasks" class="organized-tasks"></div>
+                </div>
+                <div class="glass-card daily-schedule">
+                    <h3>📅 Today's Schedule</h3>
+                    <div class="schedule-add">
+                        <select id="time-block-select" class="select-field">
+                            <option value="06:00">6:00 AM</option><option value="07:00">7:00 AM</option>
+                            <option value="08:00">8:00 AM</option><option value="09:00" selected>9:00 AM</option>
+                            <option value="10:00">10:00 AM</option><option value="11:00">11:00 AM</option>
+                            <option value="12:00">12:00 PM</option><option value="13:00">1:00 PM</option>
+                            <option value="14:00">2:00 PM</option><option value="15:00">3:00 PM</option>
+                            <option value="16:00">4:00 PM</option><option value="17:00">5:00 PM</option>
+                            <option value="18:00">6:00 PM</option><option value="19:00">7:00 PM</option>
+                            <option value="20:00">8:00 PM</option><option value="21:00">9:00 PM</option>
+                            <option value="22:00">10:00 PM</option>
+                        </select>
+                        <input type="text" id="schedule-task-input" placeholder="What to do?" class="input-field">
+                        <button class="btn btn-primary" id="add-schedule-btn">+</button>
+                    </div>
+                    <div id="schedule-list" class="schedule-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ MOOD ═══ -->
+        <section class="page" id="page-mood">
+            <div class="page-header">
+                <h1>😊 Mood & Energy</h1>
+                <p class="subtitle">Track how you feel. Spot patterns.</p>
+            </div>
+            <div class="mood-grid">
+                <div class="glass-card mood-checkin">
+                    <h3>How are you feeling?</h3>
+                    <div class="mood-selector">
+                        <button class="mood-btn" data-mood="1">😴<span>Drained</span></button>
+                        <button class="mood-btn" data-mood="2">😐<span>Meh</span></button>
+                        <button class="mood-btn" data-mood="3">😊<span>Good</span></button>
+                        <button class="mood-btn" data-mood="4">🔥<span>Great</span></button>
+                        <button class="mood-btn" data-mood="5">⚡<span>Amazing</span></button>
+                    </div>
+                    <h3 style="margin-top:1.5rem">Energy Level</h3>
+                    <div class="energy-slider-wrap">
+                        <input type="range" id="energy-slider" min="1" max="5" value="3" class="energy-slider">
+                        <div class="energy-labels"><span>Low</span><span>Medium</span><span>High</span></div>
+                    </div>
+                    <textarea id="mood-note" class="textarea-field" placeholder="Quick note (optional)..." rows="2"></textarea>
+                    <button class="btn btn-primary" id="save-mood-btn" disabled>Save Check-in (+5 XP)</button>
+                </div>
+                <div class="glass-card">
+                    <h3>📈 Mood History</h3>
+                    <div id="mood-chart" class="chart-container"></div>
+                </div>
+                <div class="glass-card">
+                    <h3>Recent Check-ins</h3>
+                    <div id="mood-history" class="mood-history-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ AI CHAT ═══ -->
+        <section class="page" id="page-chat">
+            <div class="page-header">
+                <h1>🤖 AI Assistant</h1>
+                <p class="subtitle">Your ADHD-friendly productivity buddy</p>
+            </div>
+            <div class="chat-container glass-card">
+                <div class="chat-messages" id="chat-messages">
+                    <div class="chat-msg bot">
+                        <div class="chat-avatar">🤖</div>
+                        <div class="chat-bubble">Hey there! I'm your ADHD productivity buddy. I can help you break down tasks, suggest what to work on next, or just chat about productivity strategies. What's on your mind? 💜</div>
+                    </div>
+                </div>
+                <div class="chat-input-wrap">
+                    <textarea id="chat-input" class="textarea-field" placeholder="Ask me anything..." rows="1"></textarea>
+                    <button class="btn btn-primary" id="send-chat-btn">Send</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ STATS ═══ -->
+        <section class="page" id="page-stats">
+            <div class="page-header">
+                <h1>📊 Statistics</h1>
+                <p class="subtitle">See how far you've come.</p>
+            </div>
+            <div class="stats-overview">
+                <div class="glass-card"><h3>Tasks Completed (Week)</h3><div id="stats-tasks-chart" class="chart-container"></div></div>
+                <div class="glass-card"><h3>Focus Minutes (Week)</h3><div id="stats-focus-chart" class="chart-container"></div></div>
+                <div class="glass-card"><h3>Mood Trend (Week)</h3><div id="stats-mood-chart" class="chart-container"></div></div>
+                <div class="glass-card achievements-card">
+                    <h3>🏆 Achievements</h3>
+                    <div id="achievements-grid" class="achievements-grid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ SETTINGS ═══ -->
+        <section class="page" id="page-settings">
+            <div class="page-header">
+                <h1>⚙️ Settings</h1>
+                <p class="subtitle">Customize your experience</p>
+            </div>
+            <div class="settings-grid">
+                <div class="glass-card">
+                    <h3>🔑 AI Configuration</h3>
+                    <label class="field-label">Gemini API Key</label>
+                    <div class="api-key-row">
+                        <input type="password" id="api-key-input" class="input-field" placeholder="Enter your Gemini API key">
+                        <button class="btn btn-primary" id="save-api-key-btn">Save</button>
+                    </div>
+                    <p class="help-text">Get your free key at <a href="https://aistudio.google.com/apikey" target="_blank">Google AI Studio</a></p>
+                </div>
+                <div class="glass-card">
+                    <h3>⏱️ Timer Defaults</h3>
+                    <label class="field-label">Focus Duration (minutes)</label>
+                    <input type="number" id="setting-focus-duration" class="input-field" value="25" min="5" max="90">
+                    <label class="field-label">Break Duration (minutes)</label>
+                    <input type="number" id="setting-break-duration" class="input-field" value="5" min="1" max="30">
+                </div>
+                <div class="glass-card">
+                    <h3>📦 Data</h3>
+                    <p class="help-text">All your data is stored locally in the database.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <!-- Level Up Modal -->
+    <div class="modal-overlay" id="levelup-modal" style="display:none">
+        <div class="modal glass-card">
+            <div class="levelup-icon">🎉</div>
+            <h2>Level Up!</h2>
+            <p class="levelup-level" id="levelup-level-text">Level 2</p>
+            <p class="levelup-title" id="levelup-title-text">Task Sprout 🌿</p>
+            <button class="btn btn-primary" onclick="closeLevelUp()">Awesome!</button>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/tasks.js"></script>
+    <script src="/static/js/timer.js"></script>
+    <script src="/static/js/gamification.js"></script>
+    <script src="/static/js/ai.js"></script>
+    <script src="/static/js/planner.js"></script>
+    <script src="/static/js/mood.js"></script>
+    <script src="/static/js/stats.js"></script>
+</body>
+</html>
